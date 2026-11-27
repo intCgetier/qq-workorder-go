@@ -1,0 +1,35 @@
+{{define "layout"}}<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>后台 · {{.Site.Name}}</title>
+<link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="{{if .Admin}}admin{{else}}admin-guest{{end}}">
+{{if .Admin}}
+<header class="admin-top">
+  <a class="admin-brand" href="/admin"><span class="paw">🐾</span>{{.Site.Name}} <em>后台</em></a>
+  <div class="admin-top-actions">
+    <a href="/" target="_blank" rel="noopener">看网站</a>
+    <form method="post" action="/admin/logout">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <button class="link-btn" type="submit">退出</button>
+    </form>
+  </div>
+</header>
+<div class="admin-shell">
+  <aside class="admin-side">
+    <a {{if eq .AdminActive "dashboard"}}class="active"{{end}} href="/admin"><span>📊</span>总览</a>
+    <a {{if eq .AdminActive "orders"}}class="active"{{end}} href="/admin/orders"><span>🧾</span>订单</a>
+    <a href="/support" target="_blank" rel="noopener"><span>💬</span>客服页</a>
+    <div class="side-note">员工群里的 QQ 机器人仍可处理订单；后台适合改报价、状态、收款和备注。</div>
+  </aside>
+  <main class="admin-main">{{template "content" .}}</main>
+</div>
+{{else}}
+<main class="admin-guest-main">{{template "content" .}}</main>
+{{end}}
+</body>
+</html>{{end}}

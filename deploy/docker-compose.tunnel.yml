@@ -1,0 +1,75 @@
+# 无公网 IP 的 192 内网服务器：Cloudflare Tunnel 出站，不需要路由器端口映射。
+# 域名 NS 托管到 Cloudflare，Tunnel 的 public hostname 指向 http://web:8080。
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: catstack:latest
+    command: ["/web"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      WORKORDER_HOST: 0.0.0.0
+      WORKORDER_PORT: 8080
+      WORKORDER_DATA_DIR: /data
+      WORKORDER_BASE_URL: https://${DOMAIN}
+      WORKORDER_TRUST_PROXY: "true"
+    # 只给本机 cloudflared / 调试用，外网无法直连
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ../data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - internal
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  bot:
+    image: catstack:latest
+    command: ["/bot"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      WORKORDER_DATA_DIR: /data
+    volumes:
+      - ../data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - internal
+    depends_on:
+      - web
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run", "--token", "${TUNNEL_TOKEN}"]
+    depends_on:
+      - web
+    networks:
+      - internal
+
+networks:
+  internal:
+    driver: bridge

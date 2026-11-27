@@ -1,0 +1,114 @@
+{{define "content"}}
+<section class="hero">
+  <div class="hero-art">
+    <div class="hero-deco" aria-hidden="true">
+      {{if ge (len .Site.Deco) 2}}
+      <div class="deco-card deco-back"><img src="{{index .Site.Deco 0}}" alt="" loading="eager"></div>
+      <div class="deco-card deco-front"><img src="{{index .Site.Deco 1}}" alt="" loading="eager"></div>
+      {{end}}
+      {{if ge (len .Site.Deco) 3}}<div class="deco-sticker"><img src="{{index .Site.Deco 2}}" alt="" loading="lazy"></div>{{end}}
+    </div>
+  </div>
+
+  <div class="hero-copy">
+    <h1>文章代抄<br><span class="hl">思政笔记</span></h1>
+    <p class="lead">{{.Site.Intro}}</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="/order">立即下单</a>
+      <a class="btn ghost" href="#products">逛服务</a>
+    </div>
+    <div class="hero-meta"><span>🕘 {{.Site.Hours}}</span>{{if .Site.ServiceQQ}}<span>💬 客服 QQ {{.Site.ServiceQQ}}</span>{{end}}</div>
+  </div>
+</section>
+
+<section class="section" id="products">
+  <div class="section-head">
+    <h2>热门服务</h2>
+    <a class="more" href="/products">全部服务 →</a>
+  </div>
+  <div class="product-rail">
+    <div class="product-grid rail" id="product-rail">
+      {{range .Site.Products}}
+      <a class="product" href="/order?product={{.Slug}}">
+        <span class="thumb {{.Tone}}{{if .Contain}} contain{{end}}">{{if .Image}}<img src="{{.Image}}" alt="{{.Name}}" loading="lazy">{{else}}{{.Emoji}}{{end}}</span>
+        <span class="product-body">
+          <span class="product-top"><strong>{{.Name}}</strong>{{if .Tag}}<span class="tag">{{.Tag}}</span>{{end}}</span>
+          <span class="product-desc">{{.Desc}}</span>
+          <span class="product-price">{{.Price}}<span class="arrow">→</span></span>
+        </span>
+      </a>
+      {{end}}
+    </div>
+    <div class="rail-dots" id="rail-dots" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>计价规则</h2><span class="hint">透明计价，无隐藏费用</span></div>
+  <div class="price-rules">
+    <article class="rule-card">
+      <span class="rule-ico">✍️</span>
+      <h3>文章代抄写</h3>
+      <p class="rule-price">¥5 / 千字</p>
+      <ul>
+        <li>不足千字按千字；超出按四舍五入到千字</li>
+        <li>免费提供桂电红/蓝纸、A4 纸</li>
+        <li>练习册 +¥3</li>
+      </ul>
+    </article>
+    <article class="rule-card">
+      <span class="rule-ico">📘</span>
+      <h3>思政课笔记</h3>
+      <p class="rule-price">¥20 / 份</p>
+      <ul>
+        <li>免费提供桂电红纸 / 蓝纸</li>
+        <li>练习册 +¥3</li>
+      </ul>
+    </article>
+    <article class="rule-card">
+      <span class="rule-ico">🤖</span>
+      <h3>GPT 套餐直充</h3>
+      <p class="rule-price">¥135–750</p>
+      <ul>
+        <li>ChatGPT Plus / Pro 套餐</li>
+        <li>下单后加客服 QQ 确认套餐</li>
+      </ul>
+    </article>
+  </div>
+  <div class="deadline-note">🕘 代抄/笔记正常最晚后天 · 加急 +15% · GPT 直充加客服确认</div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>怎么下单</h2><span class="hint">四步，进度随时查</span></div>
+  <ol class="steps">
+    {{range .Site.Process}}<li><span class="paw">🐾</span>{{.}}</li>{{end}}
+  </ol>
+</section>
+
+<script>
+(function () {
+  var rail = document.getElementById('product-rail');
+  var dots = document.getElementById('rail-dots');
+  if (!rail || !dots) return;
+  var cards = rail.querySelectorAll('.product');
+  if (window.matchMedia('(min-width: 760px)').matches || cards.length < 2) return;
+  Array.prototype.forEach.call(cards, function (card, index) {
+    var dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'rail-dot' + (index === 0 ? ' active' : '');
+    dot.setAttribute('aria-label', '第 ' + (index + 1) + ' 个商品');
+    dot.addEventListener('click', function () {
+      rail.scrollTo({ left: card.offsetLeft - rail.offsetLeft, behavior: 'smooth' });
+    });
+    dots.appendChild(dot);
+  });
+  rail.addEventListener('scroll', function () {
+    var step = cards[0].offsetWidth + 12;
+    var index = Math.round(rail.scrollLeft / step);
+    Array.prototype.forEach.call(dots.children, function (dot, i) {
+      dot.classList.toggle('active', i === index);
+    });
+  }, { passive: true });
+})();
+</script>
+{{end}}

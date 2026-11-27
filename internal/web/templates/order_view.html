@@ -1,0 +1,66 @@
+{{define "content"}}
+<section class="section narrow-top">
+  <div class="page-head">
+    <div>
+      <h1 class="mono">{{.Order.ID}}</h1>
+      <p class="muted">{{.Order.StatusLabel}} · 下单 {{.Order.CreatedAt}} · {{.Order.CustomerName}}{{if .Order.Contact}} · QQ {{.Order.Contact}}{{end}}</p>
+    </div>
+    <a class="btn ghost tiny" href="/support">找客服</a>
+  </div>
+
+  <div class="status-steps">
+    {{range .Steps}}
+    <div class="status-step{{if .Done}} done{{end}}{{if .Current}} current{{end}}">
+      <span class="dot"></span><span>{{.Label}}</span>
+    </div>
+    {{end}}
+  </div>
+
+  <div class="grid two align-start">
+    <div class="card quote">
+      <h2>报价</h2>
+      {{if .Quoted}}
+      <p class="big-money">{{money .Order.TotalCents}}</p>
+      <p class="muted">已收 {{money .Order.PaidCents}} ·
+        {{if gt .Outstanding 0}}待付 {{money .Outstanding}}{{else if lt .Outstanding 0}}多收 {{money (neg .Outstanding)}}{{else}}已收齐{{end}}</p>
+      {{else}}
+      <p class="big-money muted">待报价</p>
+      <p class="muted">商家正在核算，报价后这里会显示金额。</p>
+      {{end}}
+      {{if .Order.DueDate}}<p class="muted small">期望交期：{{.Order.DueDate}}</p>{{end}}
+      {{if .Order.Note}}<p class="muted small">备注：{{.Order.Note}}</p>{{end}}
+    </div>
+
+    <div class="card">
+      <h2>你的需求</h2>
+      {{if .Order.CustomerNote}}<p class="muted">{{.Order.CustomerNote}}</p>{{end}}
+      <table class="table">
+        <thead><tr><th>品名</th><th>规格</th><th class="num">数量</th></tr></thead>
+        <tbody>
+        {{range .Order.Items}}
+          <tr><td>{{.Name}}</td><td>{{.Spec}}</td><td class="num">{{qty .Qty}}</td></tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {{if .Order.Attachments}}
+  <div class="card">
+    <h2>参考文件</h2>
+    <ul class="files">
+      {{range .Order.Attachments}}
+      <li><a href="/o/{{$.Order.TrackToken}}/files/{{.ID}}">📎 {{.Filename}}</a></li>
+      {{end}}
+    </ul>
+  </div>
+  {{end}}
+
+  <div class="card soft center-card">
+    <div class="tiny-cat">🐱</div>
+    <h2>需要修改或催单？</h2>
+    <p class="muted">直接找客服报单号，不要重复提交新单。</p>
+    <a class="btn primary" href="/support">联系客服</a>
+  </div>
+</section>
+{{end}}

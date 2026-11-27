@@ -1,0 +1,156 @@
+{{define "content"}}
+<section class="section narrow-top">
+  <div class="page-head"><div><h1>在线客服</h1>
+    <p class="muted">先由智能助手接待，需要人工时点「转人工」。</p></div></div>
+
+  <div class="support-layout">
+  <div class="card chat" data-token="{{.ConvToken}}" data-csrf="{{.CSRF}}" data-status="{{.Status}}">
+    <div class="chat-head">
+      <div class="chat-who">
+        <img class="chat-avatar" src="{{.Site.Mascot}}" alt="客服猫娘">
+        <div><strong>小栈</strong><span id="chat-status" class="chat-status">智能助手</span></div>
+      </div>
+      <button class="btn tiny ghost" type="button" id="handoff">转人工</button>
+    </div>
+    <div class="chat-log" id="chat-log" aria-live="polite">
+      <div class="msg them"><div class="bubble">喵～有价格、交期、文件的问题都可以问我；想直接找人就点右上角「转人工」。</div></div>
+    </div>
+    <div class="chat-chips">
+      <button type="button" class="chip" data-fill="价格怎么算？">价格怎么算</button>
+      <button type="button" class="chip" data-fill="多久能出货？">多久出货</button>
+      <button type="button" class="chip" data-fill="我想传文件">传文件</button>
+    </div>
+    <div class="chat-input">
+      <textarea id="chat-text" rows="1" maxlength="2000" placeholder="想了解什么？直接问喵"></textarea>
+      <button class="btn primary" type="button" id="chat-send">发送</button>
+    </div>
+  </div>
+  <aside class="card support-help">
+    <h2>人工客服</h2>
+    <p class="muted small">商家本人接待，24 小时营业；忙时可能稍慢，急事请直接报单号。</p>
+    <ul>
+      <li>价格：代抄 ¥5/千字，笔记 ¥20/份</li>
+      <li>纸张：免费桂电红/蓝纸、A4</li>
+      <li>加急：当日 +15%</li>
+    </ul>
+    {{if .Site.ServiceQQ}}<p class="small">客服 QQ：<span class="qq">{{.Site.ServiceQQ}}</span></p>{{end}}
+    <a class="btn ghost block" href="/products">看服务与常见问题</a>
+  </aside>
+  </div>
+  <div class="tip-card"><span>🐾</span><p>人工客服为商家本人，忙时可能稍慢；急事可以直接报单号。</p></div>
+</section>
+<script>
+(function () {
+  var root = document.querySelector('.chat');
+  var token = root.dataset.token;
+  var csrf = root.dataset.csrf;
+  var status = root.dataset.status;
+  var log = document.getElementById('chat-log');
+  var input = document.getElementById('chat-text');
+  var statusEl = document.getElementById('chat-status');
+  var since = 0;
+  var sending = false;
+  var typing = null;
+
+  function showTyping() {
+    if (typing) return;
+    typing = document.createElement('div');
+    typing.className = 'msg them typing';
+    typing.innerHTML = '<div class="bubble"><span></span><span></span><span></span></div>';
+    log.appendChild(typing);
+    log.scrollTop = log.scrollHeight;
+    setTimeout(hideTyping, 20000);
+  }
+
+  function hideTyping() {
+    if (typing) { typing.remove(); typing = null; }
+  }
+
+  function label(s) {
+    if (s === 'ai') return '智能助手';
+    if (s === 'waiting') return '等待商家接入';
+    if (s === 'assigned') return '商家客服';
+    if (s === 'closed') return '会话已结束';
+    return s;
+  }
+
+  function addMessage(m) {
+    var div = document.createElement('div');
+    div.className = 'msg ' + (m.role === 'visitor' ? 'me' : (m.role === 'system' ? 'system' : 'them'));
+    if (m.role === 'staff') div.classList.add('staff');
+    var body = document.createElement('div');
+    body.className = 'bubble';
+    body.textContent = m.content;
+    if (m.attachment) {
+      var file = document.createElement('div');
+      file.className = 'attachment';
+      file.textContent = '📎 ' + m.attachment;
+      body.appendChild(file);
+    }
+    div.appendChild(body);
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function poll() {
+    fetch('/api/chat/poll?token=' + encodeURIComponent(token) + '&since=' + since, {
+      credentials: 'same-origin'
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (data.status) { status = data.status; statusEl.textContent = label(status); }
+      (data.messages || []).forEach(function (m) {
+        if (m.id > since) since = m.id;
+        addMessage(m);
+        if (m.role === 'ai' || m.role === 'staff') hideTyping();
+      });
+    }).catch(function () {});
+  }
+
+  function newMsgID() {
+    // http://局域网 IP 不是安全上下文，crypto.randomUUID 可能不存在
+    if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+  }
+
+  function sendMessage(content) {
+    if (sending || !content.trim()) return;
+    sending = true;
+    input.value = '';
+    showTyping();
+    fetch('/api/chat/send', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF': csrf },
+      body: JSON.stringify({ token: token, content: content, client_msg_id: newMsgID() })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (data.error) { hideTyping(); addMessage({ role: 'system', content: data.error }); }
+      poll();
+    }).finally(function () { sending = false; });
+  }
+
+  document.getElementById('chat-send').addEventListener('click', function () { sendMessage(input.value); });
+  input.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(input.value); }
+  });
+  document.getElementById('handoff').addEventListener('click', function () {
+    fetch('/api/chat/handoff', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF': csrf },
+      body: JSON.stringify({ token: token, reason: 'user' })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (data.status) { status = data.status; statusEl.textContent = label(status); }
+      hideTyping();
+      poll();
+    });
+  });
+  });
+  document.querySelectorAll('.chip').forEach(function (chip) {
+    chip.addEventListener('click', function () { sendMessage(chip.dataset.fill || chip.textContent); });
+  });
+
+  statusEl.textContent = label(status);
+  poll();
+  setInterval(poll, 2000);
+})();
+</script>
+{{end}}

@@ -1,0 +1,24 @@
+{{define "content"}}
+<section class="login-card">
+  <div class="login-paw">🐾</div>
+  <h1>猫栈后台</h1>
+  <p class="muted">商家专用 · 订单管理</p>
+
+  {{if .Disabled}}
+  <div class="notice err">
+    后台未启用。请在 <code>.env</code> 设置 <code>WORKORDER_ADMIN_PASSWORD</code> 后重启网站。
+  </div>
+  {{else}}
+  <form method="post" action="/admin/login" class="login-form">
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+    <label>管理密码
+      <input type="password" name="password" required autofocus
+             autocomplete="current-password" placeholder="输入后台密码">
+    </label>
+    {{if .Error}}<div class="notice err">{{.Error}}</div>{{end}}
+    <button class="btn primary block" type="submit">登录</button>
+  </form>
+  <p class="login-hint">连续输错会被限流；密码只存在服务器环境变量里。</p>
+  {{end}}
+</section>
+{{end}}

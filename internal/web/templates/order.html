@@ -1,0 +1,84 @@
+{{define "content"}}
+<section class="section narrow-top order-section">
+  <div class="page-head">
+    <div>
+      <h1>在线下单</h1>
+      <p class="muted">选商品和材质就能提交；提交后加客服 QQ，把内容/要求发给客服。</p>
+    </div>
+    <a class="btn ghost tiny" href="/track">查进度</a>
+  </div>
+
+  {{if .Error}}<div class="flash err">🐾 {{.Error}}</div>{{end}}
+
+  <form id="order-form" method="post" action="/order" class="form card">
+    <input type="hidden" name="_csrf" value="{{.CSRF}}">
+
+    <div class="grid two">
+      <label class="field"><span>选择商品 *</span>
+        <select name="product_slug" id="product-select" required>
+          {{range .Products}}
+          <option value="{{.Slug}}" data-materials="{{.Materials}}" {{if .Selected}}selected{{end}}>{{.Name}} · {{.Price}}</option>
+          {{end}}
+        </select>
+      </label>
+      <label class="field"><span>选择材质 *</span>
+        <select name="material" id="material-select" required>
+          {{range .Materials}}
+          <option {{if .Selected}}selected{{end}}>{{.Name}}</option>
+          {{end}}
+        </select>
+      </label>
+    </div>
+    <label class="check"><input type="checkbox" name="urgent" value="1" {{if .Values.urgent}}checked{{end}}> 当日加急 <span>+15%</span></label>
+    <p class="muted small">加急费由商家报价时一并计算；不选则按正常交期。</p>
+
+    <div class="form-title"><h2>联系方式</h2><span class="muted small">必填</span></div>
+    <label class="field"><span>QQ 号 *</span>
+      <input name="contact" required inputmode="numeric" pattern="[0-9]{5,12}" maxlength="12"
+             value="{{.Values.contact}}" placeholder="客服通过 QQ 联系你"></label>
+    <p class="muted small">提交成功后页面会显示人工客服 QQ；加好友发单号，文件直接通过 QQ 发给客服。</p>
+
+    <div class="service-contact">
+      <span class="service-contact-label">文件 / 内容请加人工客服 QQ</span>
+      <strong class="mono">{{.Site.ServiceQQ}}</strong>
+    </div>
+
+    <div class="form-title"><h2>备注（选填）</h2><span class="muted small">加急、字数、其他要求</span></div>
+    <label class="field"><span>备注</span>
+      <textarea name="note" rows="3" maxlength="1000" placeholder="加急、字数、其他材质要求等">{{.Values.note}}</textarea></label>
+  </form>
+
+  <div class="sticky-submit">
+    <button class="btn primary block lg" type="submit" form="order-form">提交需求 🐾</button>
+  </div>
+</section>
+<script>
+(function () {
+  var cta = document.querySelector('.sticky-submit');
+  if (cta) {
+    var toggle = function () { cta.classList.toggle('show', window.scrollY > 260); };
+    window.addEventListener('scroll', toggle, { passive: true });
+    toggle();
+  }
+
+  var product = document.getElementById('product-select');
+  var material = document.getElementById('material-select');
+  if (!product || !material) return;
+
+  function syncMaterials() {
+    var option = product.options[product.selectedIndex];
+    var names = ((option && option.dataset.materials) || '').split('|').filter(Boolean);
+    if (!names.length) names = ['默认'];
+    material.innerHTML = '';
+    names.forEach(function (name) {
+      var item = document.createElement('option');
+      item.textContent = name;
+      material.appendChild(item);
+    });
+  }
+
+  product.addEventListener('change', syncMaterials);
+  if (!material.options.length) syncMaterials();
+})();
+</script>
+{{end}}

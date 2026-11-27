@@ -1,0 +1,9 @@
+.git
+.gitignore
+data
+.env
+deploy/.env
+deploy/backups
+deploy/data
+*.log
+__pycache__

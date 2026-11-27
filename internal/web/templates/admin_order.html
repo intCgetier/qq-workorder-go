@@ -1,0 +1,135 @@
+{{define "content"}}
+<div class="admin-head">
+  <div>
+    <h1 class="mono">{{.Order.ID}}</h1>
+    <p class="muted">{{.Order.StatusLabel}} · 下单 {{.Order.CreatedAt}} · 来源 {{.Order.Source}}</p>
+  </div>
+  <a class="btn" href="/admin/orders">← 订单列表</a>
+</div>
+
+{{if .Error}}<div class="notice err">{{.Error}}</div>{{end}}
+
+<div class="order-grid">
+  <section class="panel">
+    <div class="panel-head"><h2>客户</h2><span class="badge status-{{.Order.Status}}">{{.Order.StatusLabel}}</span></div>
+    <dl class="info">
+      <dt>客户名</dt><dd>{{.Order.CustomerName}}</dd>
+      <dt>QQ</dt><dd>{{if .Order.Contact}}{{.Order.Contact}}{{else}}—{{end}}</dd>
+      <dt>手机号</dt><dd>{{if .Order.Phone}}{{.Order.Phone}}{{else}}—{{end}}</dd>
+      <dt>期望交期</dt><dd>{{if .Order.DueDate}}{{.Order.DueDate}}{{else}}—{{end}}</dd>
+      <dt>客户备注</dt><dd>{{if .Order.CustomerNote}}{{.Order.CustomerNote}}{{else}}—{{end}}</dd>
+      <dt>内部备注</dt><dd>{{if .Order.Note}}{{.Order.Note}}{{else}}—{{end}}</dd>
+    </dl>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>报价与收款</h2></div>
+    <p class="big-money">{{if .Order.Quoted}}{{money .Order.TotalCents}}{{else}}<span class="muted">待报价</span>{{end}}</p>
+    <p class="muted small">已收 {{money .Order.PaidCents}} ·
+      {{if gt .Outstanding 0}}待付 {{money .Outstanding}}{{else if lt .Outstanding 0}}多收 {{money (neg .Outstanding)}}{{else}}已收齐{{end}}</p>
+
+    <form class="stack" method="post" action="/admin/orders/{{.Order.ID}}/quote">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <label>报价（元）
+        <input name="amount" inputmode="decimal" required
+               value="{{if .Order.Quoted}}{{yuan .Order.TotalCents}}{{end}}" placeholder="如 130">
+      </label>
+      <button class="btn primary" type="submit">保存报价</button>
+    </form>
+
+    <hr>
+
+    <form class="stack" method="post" action="/admin/orders/{{.Order.ID}}/payment">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <label>记一笔收款（元）
+        <input name="amount" inputmode="decimal" required placeholder="如 130">
+      </label>
+      <label>方式
+        <select name="method">
+          <option>微信</option>
+          <option>支付宝</option>
+          <option>现金</option>
+          <option>其他</option>
+        </select>
+      </label>
+      <label>备注
+        <input name="note" maxlength="200" placeholder="可选">
+      </label>
+      <button class="btn" type="submit">记收款</button>
+    </form>
+  </section>
+</div>
+
+<div class="order-grid">
+  <section class="panel">
+    <div class="panel-head"><h2>状态</h2></div>
+    <form class="stack" method="post" action="/admin/orders/{{.Order.ID}}/status">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <label>流转到
+        <select name="status">
+          <option value="pending" {{if .StatusPending}}selected{{end}}>待处理</option>
+          <option value="doing" {{if .StatusDoing}}selected{{end}}>制作中</option>
+          <option value="done" {{if .StatusDone}}selected{{end}}>已完成</option>
+          <option value="cancelled" {{if .StatusCancelled}}selected{{end}}>已取消</option>
+        </select>
+      </label>
+      <label>备注
+        <input name="note" maxlength="200" placeholder="可选，写进审计记录">
+      </label>
+      <button class="btn primary" type="submit">更新状态</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>内部备注</h2><span class="muted small">客户看不到</span></div>
+    <form class="stack" method="post" action="/admin/orders/{{.Order.ID}}/note">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <textarea name="note" rows="5" maxlength="1000" placeholder="交接、纸张、加急等内部说明">{{.Order.Note}}</textarea>
+      <button class="btn" type="submit">保存备注</button>
+    </form>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>需求明细</h2><span class="muted small">{{len .Order.Items}} 条</span></div>
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead><tr><th>品名</th><th>规格</th><th class="num">数量</th><th>单位</th><th class="num">单价</th></tr></thead>
+      <tbody>
+      {{range .Order.Items}}
+        <tr><td>{{.Name}}</td><td>{{.Spec}}</td><td class="num">{{qty .Qty}}</td>
+          <td>{{if .Unit}}{{.Unit}}{{else}}—{{end}}</td>
+          <td class="num">{{with .UnitPriceCents}}{{money .}}{{else}}—{{end}}</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{{if .Order.Attachments}}
+<section class="panel">
+  <div class="panel-head"><h2>附件</h2><span class="muted small">{{len .Order.Attachments}} 个</span></div>
+  <ul class="file-list">
+    {{range .Order.Attachments}}
+    <li><a href="/admin/orders/{{$.Order.ID}}/files/{{.ID}}">📎 {{.Filename}}</a>
+      <span class="muted small">{{.SizeBytes}} bytes · {{.CreatedAt}}</span></li>
+    {{end}}
+  </ul>
+</section>
+{{end}}
+
+<section class="panel">
+  <div class="panel-head"><h2>操作记录</h2><span class="muted small">审计日志</span></div>
+  {{if .Audit}}
+  <ul class="audit">
+    {{range .Audit}}
+    <li><span class="audit-action">{{.Action}}</span>
+      <span>{{.Detail}}</span>
+      <small class="muted">{{.Actor}} · {{.CreatedAt}}</small></li>
+    {{end}}
+  </ul>
+  {{else}}
+  <p class="empty">还没有操作记录。</p>
+  {{end}}
+</section>
+{{end}}

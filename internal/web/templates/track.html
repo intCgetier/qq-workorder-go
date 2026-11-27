@@ -1,0 +1,36 @@
+{{define "content"}}
+<section class="section narrow-top">
+  <div class="page-head"><div><h1>查进度</h1>
+    <p class="muted">输入下单时的单号和手机号 / QQ 号。两者必须匹配。</p></div></div>
+  {{if .Error}}<div class="flash err">🐾 {{.Error}}</div>{{end}}
+  <div class="track-layout">
+    <form method="post" action="/track" class="form card">
+      <input type="hidden" name="_csrf" value="{{.CSRF}}">
+      <div class="grid two">
+        <label class="field"><span>单号 *</span>
+          <input name="order_id" required value="{{.OrderID}}" placeholder="0001-20261126-7K3Q"></label>
+        <label class="field"><span>手机号 / QQ 号 *</span>
+          <input name="phone" required placeholder="下单时填写的手机号或 QQ"></label>
+      </div>
+      <div class="form-actions">
+        <a class="btn ghost" href="/support">找不到单号？</a>
+        <button class="btn primary" type="submit">查询 🐾</button>
+      </div>
+    </form>
+    <aside class="card track-help">
+      <h2>查询说明</h2>
+      <ul>
+        <li>单号 + 下单时填的手机号或 QQ，两者必须匹配。</li>
+        <li>刚提交的订单可能还没同步，稍等几秒再查。</li>
+        <li>查询链接 30 天内有效，换设备需要重新验证。</li>
+      </ul>
+      <a class="btn ghost block" href="/support">还是查不到？找客服</a>
+    </aside>
+  </div>
+  <div class="track-after">
+    <div><strong>报价</strong><span>商家报价后，金额会显示在订单页</span></div>
+    <div><strong>进度</strong><span>已接单 → 制作中 → 已完成</span></div>
+    <div><strong>收款</strong><span>已收 / 待付一目了然</span></div>
+  </div>
+</section>
+{{end}}

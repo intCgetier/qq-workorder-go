@@ -1,0 +1,38 @@
+{{define "content"}}
+<section class="section narrow-top">
+  <div class="page-head">
+    <div>
+      <h1>服务</h1>
+      <p class="muted">点一个服务，直接进入下单；价格以商家报价为准。</p>
+    </div>
+    <a class="btn ghost" href="/order">自由下单</a>
+  </div>
+  <div class="product-grid">
+    {{range .Site.Products}}
+    <a class="product" href="/order?product={{.Slug}}">
+      <span class="thumb {{.Tone}}{{if .Contain}} contain{{end}}">{{if .Image}}<img src="{{.Image}}" alt="{{.Name}}" loading="lazy">{{else}}{{.Emoji}}{{end}}</span>
+      <span class="product-body">
+        <span class="product-top"><strong>{{.Name}}</strong>{{if .Tag}}<span class="tag">{{.Tag}}</span>{{end}}</span>
+        <span class="product-desc">{{.Desc}}</span>
+        <span class="product-price">{{.Price}}<span class="arrow">→</span></span>
+      </span>
+    </a>
+    {{end}}
+  </div>
+  <div class="tip-card">
+    <span>🐾</span>
+    <p>没找到想要的？直接「自由下单」写需求，或找客服定制。</p>
+  </div>
+
+  {{if .Site.FAQ}}
+  <section class="section">
+    <div class="section-head"><h2>常见问题</h2><span class="hint">下单前先看</span></div>
+    <div class="faq">
+      {{range .Site.FAQ}}
+      <details><summary>{{.Q}}</summary><p>{{.A}}</p></details>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
+</section>
+{{end}}

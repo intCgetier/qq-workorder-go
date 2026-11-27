@@ -1,0 +1,31 @@
+{
+  "name": "猫栈工作室",
+  "short_name": "猫栈",
+  "description": "手写笔记、课程资料、图文印刷、代码辅导、CAD 制图、系统重装。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#eaf4fd",
+  "theme_color": "#eaf4fd",
+  "icons": [
+    {
+      "src": "/media/icon-192-cat.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/media/icon-512-cat.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/media/icon-512-cat.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

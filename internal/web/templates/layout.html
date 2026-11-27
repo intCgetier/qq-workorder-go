@@ -1,0 +1,93 @@
+{{define "layout"}}<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{.Site.Name}} · {{.Site.Tagline}}</title>
+<meta name="description" content="{{.Site.Intro}}">
+<meta name="theme-color" content="#eaf4fd">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="{{.Site.Name}}">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/media/icon-180-cat.png">
+<link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="bg-sky" aria-hidden="true"><span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span></div>
+
+<header class="topbar">
+  <a class="brand" href="/"><span class="brand-paw">🐾</span><span>{{.Site.Name}}</span></a>
+  <a class="btn tiny primary" href="/order">下单</a>
+</header>
+
+<main class="page">{{template "content" .}}</main>
+
+<footer class="foot">
+  <span>🐾 {{.Site.Name}}</span>
+  <span class="dot">·</span>
+  <span>{{.Site.Hours}}</span>
+  {{if .Site.ServiceQQ}}<span class="dot">·</span><span>客服 QQ {{.Site.ServiceQQ}}</span>{{end}}
+</footer>
+
+{{if and (ne .Active "support") (ne .Active "order")}}
+<a class="cat-widget" href="/support" aria-label="在线客服">
+  <span class="cat-bubble" id="cat-bubble">喵～需要帮忙吗？</span>
+  <span class="cat-avatar"><img src="{{.Site.Mascot}}" alt="客服猫娘"></span>
+  <span class="cat-dot" aria-hidden="true"></span>
+</a>
+{{end}}
+
+<nav class="tabbar" id="tabbar" aria-label="主导航">
+  {{range .Nav}}<a class="tab{{if .Active}} active{{end}}" href="{{.Href}}"><span class="ico">{{.Icon}}</span><em>{{.Label}}</em></a>{{end}}
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var bar = document.getElementById('tabbar');
+  var progress = document.getElementById('progress');
+  var last = window.scrollY;
+
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    if (progress) {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - doc.clientHeight;
+      progress.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+    }
+    if (!bar) return;
+    if (Math.abs(y - last) < 8) return;
+    if (y > last + 8) bar.classList.add('fold');
+    else if (y < last - 8) bar.classList.remove('fold');
+    last = y;
+  }, { passive: true });
+
+  var bubble = document.getElementById('cat-bubble');
+  if (bubble) setTimeout(function () { bubble.classList.add('hide'); }, 9000);
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.section, .product, .card, .steps li').forEach(function (el) {
+      el.classList.add('reveal');
+      io.observe(el);
+    });
+  }
+
+  window.showToast = function (message) {
+    var toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(function () { toast.classList.remove('show'); }, 1800);
+  };
+})();
+</script>
+</body>
+</html>{{end}}

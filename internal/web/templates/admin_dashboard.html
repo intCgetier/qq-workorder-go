@@ -1,0 +1,92 @@
+{{define "content"}}
+<div class="admin-head">
+  <div>
+    <h1>总览</h1>
+    <p class="muted">今天 {{.Today}} · 待报价和进行中的单优先处理</p>
+  </div>
+  <a class="btn" href="/admin/orders">全部订单 →</a>
+</div>
+
+<div class="stat-grid">
+  <a class="stat sky" href="/admin/orders?status=pending">
+    <span>待处理</span><strong>{{.Stats.Pending}}</strong><small>pending</small>
+  </a>
+  <a class="stat mint" href="/admin/orders?status=doing">
+    <span>制作中</span><strong>{{.Stats.Doing}}</strong><small>doing</small>
+  </a>
+  <a class="stat lav" href="/admin/orders">
+    <span>待报价</span><strong>{{.Stats.Unquoted}}</strong><small>需先核价</small>
+  </a>
+  <div class="stat amber">
+    <span>今日新单</span><strong>{{.Stats.Today}}</strong><small>今天创建</small>
+  </div>
+  <div class="stat">
+    <span>已收款</span><strong class="money">{{money .Stats.PaidCents}}</strong><small>累计</small>
+  </div>
+  <div class="stat">
+    <span>已完成金额</span><strong class="money">{{money .Stats.DoneCents}}</strong><small>按报价</small>
+  </div>
+</div>
+
+<div class="quick-actions">
+  <a href="/admin/orders?status=pending"><strong>🧾 处理待办</strong><small>待报价 / 待制作</small></a>
+  <a href="/admin/orders?status=doing"><strong>✍️ 制作中</strong><small>跟进交期</small></a>
+  <a href="/support" target="_blank" rel="noopener"><strong>💬 客服页</strong><small>查看网站会话</small></a>
+</div>
+
+<div class="panel-grid">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>最新订单</h2>
+      <a href="/admin/orders">查看全部</a>
+    </div>
+    {{if .Recent}}
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>单号</th><th>客户 / 需求</th><th>状态</th><th class="num">报价</th></tr></thead>
+        <tbody>
+        {{range .Recent}}
+          <tr>
+            <td><a class="mono" href="/admin/orders/{{.ID}}">{{.ID}}</a><small class="block muted">{{.CreatedAt}}</small></td>
+            <td><strong>{{.CustomerName}}</strong>
+              <small class="block muted">{{range .Items}}{{.Name}}{{if .Spec}} · {{.Spec}}{{end}} × {{qty .Qty}} {{end}}</small>
+            </td>
+            <td><span class="badge status-{{.Status}}">{{.StatusLabel}}</span></td>
+            <td class="num">{{if .Quoted}}{{money .TotalCents}}{{else}}<span class="muted">待报价</span>{{end}}</td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{else}}
+    <p class="empty">还没有订单。</p>
+    {{end}}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>待处理 / 制作中</h2>
+      <span class="muted small">按交期排序</span>
+    </div>
+    {{if .Open}}
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>单号</th><th>客户</th><th>交期</th><th>状态</th></tr></thead>
+        <tbody>
+        {{range .Open}}
+          <tr>
+            <td><a class="mono" href="/admin/orders/{{.ID}}">{{.ID}}</a></td>
+            <td>{{.CustomerName}}</td>
+            <td>{{if .DueDate}}{{.DueDate}}{{else}}<span class="muted">未填</span>{{end}}</td>
+            <td><span class="badge status-{{.Status}}">{{.StatusLabel}}</span></td>
+          </tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{else}}
+    <p class="empty">没有进行中的订单。</p>
+    {{end}}
+  </section>
+</div>
+{{end}}

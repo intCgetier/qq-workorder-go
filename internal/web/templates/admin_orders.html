@@ -1,0 +1,65 @@
+{{define "content"}}
+<div class="admin-head">
+  <div>
+    <h1>订单</h1>
+    <p class="muted">共 {{.Total}} 单 · 第 {{.Page}} / {{if .Pages}}{{.Pages}}{{else}}1{{end}} 页</p>
+  </div>
+  <a class="btn" href="/admin">← 总览</a>
+</div>
+
+<form class="filters" method="get" action="/admin/orders">
+  <input name="q" value="{{.Query}}" placeholder="单号 / 客户 / QQ / 手机 / 备注">
+  <select name="status">
+    <option value="" {{if .IsAll}}selected{{end}}>全部状态</option>
+    <option value="pending" {{if .IsPending}}selected{{end}}>待处理</option>
+    <option value="doing" {{if .IsDoing}}selected{{end}}>制作中</option>
+    <option value="done" {{if .IsDone}}selected{{end}}>已完成</option>
+    <option value="cancelled" {{if .IsCancelled}}selected{{end}}>已取消</option>
+  </select>
+  <button class="btn primary" type="submit">筛选</button>
+  {{if .Query}}<a class="filter-clear" href="/admin/orders{{if .Status}}?status={{.Status}}{{end}}">清除搜索</a>{{end}}
+</form>
+
+<div class="tabs">
+  <a {{if not .Status}}class="active"{{end}} href="/admin/orders{{if .Query}}?q={{urlquery .Query}}{{end}}">全部 <span>{{.Stats.Total}}</span></a>
+  <a {{if eq .Status "pending"}}class="active"{{end}} href="/admin/orders?status=pending{{if .Query}}&q={{urlquery .Query}}{{end}}">待处理 <span>{{.Stats.Pending}}</span></a>
+  <a {{if eq .Status "doing"}}class="active"{{end}} href="/admin/orders?status=doing{{if .Query}}&q={{urlquery .Query}}{{end}}">制作中 <span>{{.Stats.Doing}}</span></a>
+  <a {{if eq .Status "done"}}class="active"{{end}} href="/admin/orders?status=done{{if .Query}}&q={{urlquery .Query}}{{end}}">已完成 <span>{{.Stats.Done}}</span></a>
+  <a {{if eq .Status "cancelled"}}class="active"{{end}} href="/admin/orders?status=cancelled{{if .Query}}&q={{urlquery .Query}}{{end}}">已取消 <span>{{.Stats.Cancelled}}</span></a>
+</div>
+
+<section class="panel">
+  {{if .Orders}}
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr><th>单号 / 时间</th><th>客户</th><th>需求</th><th>状态</th><th class="num">报价</th><th class="num">已收</th></tr>
+      </thead>
+      <tbody>
+      {{range .Orders}}
+        <tr>
+          <td><a class="mono" href="/admin/orders/{{.ID}}">{{.ID}}</a>
+            <small class="block muted">{{.CreatedAt}}</small></td>
+          <td><strong>{{.CustomerName}}</strong>
+            <small class="block muted">{{if .Contact}}QQ {{.Contact}}{{end}}{{if .Phone}} · {{.Phone}}{{end}}</small></td>
+          <td>{{range .Items}}{{.Name}}{{if .Spec}} · {{.Spec}}{{end}} × {{qty .Qty}} {{end}}
+            {{if .DueDate}}<small class="block muted">交期 {{.DueDate}}</small>{{end}}</td>
+          <td><span class="badge status-{{.Status}}">{{.StatusLabel}}</span></td>
+          <td class="num">{{if .Quoted}}{{money .TotalCents}}{{else}}<span class="muted">待报价</span>{{end}}</td>
+          <td class="num">{{money .PaidCents}}</td>
+        </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pager">
+    {{if .HasPrev}}<a class="btn" href="/admin/orders?page={{.Prev}}{{if .Status}}&status={{.Status}}{{end}}{{if .Query}}&q={{urlquery .Query}}{{end}}">← 上一页</a>{{else}}<span></span>{{end}}
+    <span class="muted">第 {{.Page}} / {{if .Pages}}{{.Pages}}{{else}}1{{end}} 页</span>
+    {{if .HasNext}}<a class="btn" href="/admin/orders?page={{.Next}}{{if .Status}}&status={{.Status}}{{end}}{{if .Query}}&q={{urlquery .Query}}{{end}}">下一页 →</a>{{else}}<span></span>{{end}}
+  </div>
+  {{else}}
+  <p class="empty">没有匹配的订单。</p>
+  {{end}}
+</section>
+{{end}}

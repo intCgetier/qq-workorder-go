@@ -1,0 +1,84 @@
+# 公网只暴露 Caddy 的 80/443；web 的 8080 不 publish，只在内部网络可达。
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: catstack:latest
+    command: ["/web"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      WORKORDER_HOST: 0.0.0.0
+      WORKORDER_PORT: 8080
+      WORKORDER_DATA_DIR: /data
+      WORKORDER_BASE_URL: https://${DOMAIN}
+      WORKORDER_TRUST_PROXY: "true"
+    volumes:
+      - ../data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - internal
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  bot:
+    image: catstack:latest
+    command: ["/bot"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      WORKORDER_DATA_DIR: /data
+    volumes:
+      - ../data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - internal
+    depends_on:
+      - web
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - internal
+    depends_on:
+      - web
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  internal:
+    driver: bridge

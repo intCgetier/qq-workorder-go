@@ -1,0 +1,118 @@
+{
+  "name": "猫栈工作室",
+  "tagline": "文章代抄 · 思政笔记 · GPT 直充",
+  "intro": "文章代抄千字 5 元，思政课笔记 20 元/份；GPT 套餐直充 135–750 元；免费提供桂电红/蓝纸，练习册 +3 元。正常最晚后天，当日加急 +15%。",
+  "phone": "",
+  "wechat": "your-wechat-id",
+  "address": "XX 市 XX 区 XX 路 1 号",
+  "hours": "24小时营业",
+  "mascot": "/media/avatar-silver.jpg",
+  "deco_images": [
+    "/media/deco-blue.jpg",
+    "/media/deco-white.jpg",
+    "/media/deco-brown.jpg"
+  ],
+  "services": [
+    {
+      "title": "文章代抄写",
+      "desc": "千字 5 元，不足千字按千字；免费桂电红/蓝纸、A4；练习册 +3",
+      "price": "¥5/千字"
+    },
+    {
+      "title": "思政课笔记",
+      "desc": "20 元/份；免费桂电红/蓝纸；练习册 +3",
+      "price": "¥20/份"
+    },
+    {
+      "title": "GPT 套餐直充",
+      "desc": "ChatGPT Plus / Pro 套餐，135–750 元；下单后加客服 QQ 确认",
+      "price": "¥135–750"
+    }
+  ],
+  "products": [
+    {
+      "slug": "copy",
+      "name": "文章代抄写",
+      "desc": "千字 5 元，不足千字按千字；免费红/蓝纸、A4；练习册 +3",
+      "price": "¥5/千字起",
+      "emoji": "✍️",
+      "tone": "sky",
+      "tag": "常接",
+      "image": "/media/product-copy.jpg",
+      "materials": [
+        "桂电红纸",
+        "桂电蓝纸",
+        "A4 纸",
+        "练习册",
+        "其他（备注里填写）"
+      ]
+    },
+    {
+      "slug": "notes",
+      "name": "思政课笔记",
+      "desc": "20 元/份；免费桂电红/蓝纸；练习册 +3",
+      "price": "¥20/份",
+      "emoji": "📘",
+      "tone": "lav",
+      "tag": "热卖",
+      "image": "/media/product-notes.jpg",
+      "materials": [
+        "桂电红纸",
+        "桂电蓝纸",
+        "A4 纸",
+        "练习册",
+        "其他（备注里填写）"
+      ]
+    },
+    {
+      "slug": "gpt",
+      "name": "GPT 套餐直充",
+      "desc": "ChatGPT Plus / Pro 套餐直充，135–750 元；下单后加客服 QQ 确认套餐",
+      "price": "¥135–750",
+      "emoji": "🤖",
+      "tone": "mint",
+      "tag": "直充",
+      "materials": [
+        "GPT Plus 套餐",
+        "GPT Pro 套餐",
+        "其他（备注里填写）"
+      ],
+      "image": "/media/product-gpt.png",
+      "contain": true
+    }
+  ],
+  "process": [
+    "选商品与材质",
+    "提交订单",
+    "加客服 QQ 确认",
+    "制作 / 直充 / 查进度"
+  ],
+  "cases": [],
+  "faq": [
+    {
+      "q": "代抄怎么计价？",
+      "a": "千字 5 元；不足千字按千字算；超过千字按四舍五入到千字计费。"
+    },
+    {
+      "q": "纸张收费吗？",
+      "a": "代抄免费提供桂电红纸/蓝纸/A4；思政笔记免费提供红纸/蓝纸。"
+    },
+    {
+      "q": "练习册怎么算？",
+      "a": "需要抄在练习册上加 3 元。"
+    },
+    {
+      "q": "多久能好？",
+      "a": "正常最晚后天完成；当日加急需加收 15%。"
+    },
+    {
+      "q": "怎么付款？",
+      "a": "微信/支付宝/现金，报价确认后开始。"
+    },
+    {
+      "q": "GPT 套餐怎么充？",
+      "a": "Plus / Pro 套餐 135–750 元；下单选择套餐后加客服 QQ，确认套餐和账号信息后直充。"
+    }
+  ],
+  "service_qq": "3964737922"
+}

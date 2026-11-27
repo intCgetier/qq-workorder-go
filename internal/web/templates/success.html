@@ -1,0 +1,46 @@
+{{define "content"}}
+<section class="section narrow-top">
+  <div class="success-card card">
+    <div class="success-cat">🐱</div>
+    <h1>喵！收到啦</h1>
+    <p class="muted">保存好单号。加客服 QQ 发单号，把文件和内容直接发给客服；商家会尽快核算报价。</p>
+    <div class="order-id mono">{{.OrderID}}</div>
+    <div class="btn-row center">
+      <button class="btn ghost" type="button" id="copy-id">复制单号</button>
+      <a class="btn primary" href="{{.Link}}">查看进度</a>
+    </div>
+    <div class="service-contact">
+      <span class="service-contact-label">人工客服 QQ</span>
+      <strong class="mono">{{.Site.ServiceQQ}}</strong>
+      <button class="btn sm" type="button" id="copy-qq">复制 QQ</button>
+    </div>
+    <p class="muted small">加客服 QQ，发单号并直接传文件；当前浏览器可直接查看进度。</p>
+  </div>
+</section>
+<script>
+(function () {
+  var id = {{.OrderID}};
+  var button = document.getElementById('copy-id');
+  if (button) {
+    button.addEventListener('click', function () {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(id).then(function () { if (window.showToast) window.showToast('单号已复制 🐾'); });
+      } else {
+        window.prompt('复制单号', id);
+      }
+    });
+  }
+  var qq = {{.Site.ServiceQQ}};
+  var qqButton = document.getElementById('copy-qq');
+  if (qqButton) {
+    qqButton.addEventListener('click', function () {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(qq).then(function () { if (window.showToast) window.showToast('客服 QQ 已复制'); });
+      } else {
+        window.prompt('客服 QQ', qq);
+      }
+    });
+  }
+})();
+</script>
+{{end}}
